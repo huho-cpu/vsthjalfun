@@ -1,9 +1,9 @@
 /* VS Þjálfun – svart, blátt og hvítt. Eitt CSS skjal, ein leturskrá, ekkert JS-safn. */
-@font-face{font-family:"Archivo";src:url(/fonts/archivo.woff2) format("woff2");font-weight:400 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Libre Franklin";src:url(/fonts/franklin.woff2) format("woff2");font-weight:400 800;font-display:swap}
 :root{
   --black:#0b0b0c; --ink:#111214; --ink-2:#44474d; --muted:#6c7078;
   --blue:#1877f2; --blue-dark:#0f5fd0; --bg:#fff; --alt:#f4f5f7; --line:#e4e6ea;
-  --font:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font:"Libre Franklin",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -11,9 +11,9 @@ body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line
 img{max-width:100%;height:auto;display:block}
 a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline}
-h1,h2,h3{font-stretch:78%;line-height:1.02;letter-spacing:-.01em;margin:0 0 .5em;font-weight:800;text-transform:uppercase}
-h1{font-size:clamp(2.6rem,6.5vw,4.8rem)}
-h2{font-size:clamp(1.9rem,4vw,2.8rem);margin-top:1.3em}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;margin:0 0 .5em;font-weight:800}
+h1{font-size:clamp(2.3rem,5.5vw,4rem)}
+h2{font-size:clamp(1.6rem,3.4vw,2.3rem);margin-top:1.3em}
 h3{font-size:1.3rem;font-weight:750;line-height:1.15}
 section h2:first-child{margin-top:0}
 p{margin:0 0 1em}
@@ -24,15 +24,16 @@ p{margin:0 0 1em}
 /* header */
 .site-header{position:sticky;top:0;z-index:50;background:var(--black);color:#fff}
 .head-row{display:flex;align-items:center;gap:1rem;height:64px}
-.logo{font-weight:800;font-stretch:78%;font-size:1.45rem;text-transform:uppercase;letter-spacing:.01em;color:#fff;margin:0;line-height:1}
+.logo{font-weight:800;font-size:1.25rem;text-transform:uppercase;letter-spacing:.01em;color:#fff;margin:0;line-height:1}
 .logo:hover{text-decoration:none}
 .logo span{color:var(--blue)}
 .desk{display:none;margin-left:auto}
 .desk ul,.menu ul{list-style:none;margin:0;padding:0}
-.desk ul{display:flex;gap:1.6rem}
-.desk a{color:#c9ccd1;font-weight:600;font-size:.95rem}
-.desk a:hover,.desk a[aria-current]{color:#fff;text-decoration:none}
-.desk a[aria-current]{box-shadow:0 2px 0 var(--blue)}
+.desk ul{display:flex;gap:2px;background:#18191c;border:1px solid #2a2c31;border-radius:10px;padding:4px}
+.desk a{display:block;color:#a7abb3;font-weight:600;font-size:.92rem;padding:.45rem .85rem;border-radius:7px;transition:background .15s,color .15s}
+.desk a:hover{color:#fff;background:#24262a;text-decoration:none}
+.desk a[aria-current]{color:#fff;background:#2c2f35}
+.head-cta{margin-left:.25rem}
 .menu{margin-left:auto}
 .menu summary{list-style:none;cursor:pointer;font-weight:600;color:#fff;padding:.4rem 0}
 .menu summary::-webkit-details-marker{display:none}
@@ -82,7 +83,7 @@ ul.check.big li{margin:1em 0}
 .steps{list-style:none;counter-reset:s;padding:0;display:grid;gap:2rem;margin:2rem 0 0}
 @media (min-width:760px){.steps{grid-template-columns:repeat(4,1fr)}}
 .steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:1.1rem}
-.steps li::before{content:"0" counter(s);display:block;font-weight:800;font-stretch:78%;font-size:2.4rem;line-height:1;color:var(--blue);margin-bottom:.6rem}
+.steps li::before{content:"0" counter(s);display:block;font-weight:800;font-size:2.2rem;letter-spacing:-.02em;line-height:1;color:var(--blue);margin-bottom:.6rem}
 .steps p{margin:0;color:var(--ink-2);font-size:.98rem}
 
 /* plans */
@@ -93,7 +94,7 @@ ul.check.big li{margin:1em 0}
 .plan.featured{box-shadow:inset 0 4px 0 var(--blue)}
 .badge{position:absolute;top:1.1rem;right:1.2rem;color:var(--blue);font-weight:700;font-size:.85rem}
 .plan-key{font-size:.85rem;font-weight:600;color:var(--muted);margin:0 0 .4rem}
-.price{margin:.4rem 0 .8rem}.price strong{font-size:2rem;font-stretch:78%;font-weight:800}.price span{color:var(--muted);font-size:.92rem}
+.price{margin:.4rem 0 .8rem}.price strong{font-size:2rem;font-weight:800}.price span{color:var(--muted);font-size:.92rem}
 .plan-lead{color:var(--ink-2);font-size:.97rem}
 .plan ul{flex:1;font-size:.95rem}
 .plan-note{font-size:.86rem;color:var(--muted)}
@@ -110,7 +111,7 @@ ul.check.big li{margin:1em 0}
 details{border-bottom:1px solid var(--line)}
 details summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.1rem 0}
 details summary::-webkit-details-marker{display:none}
-details summary h3{margin:0;font-size:1.1rem;text-transform:none;font-stretch:100%;font-weight:650;letter-spacing:0}
+details summary h3{margin:0;font-size:1.1rem;font-weight:650;letter-spacing:0}
 .section details summary::after{content:"+";font-size:1.6rem;font-weight:400;color:var(--blue);transition:transform .2s}
 .section details[open] summary::after{transform:rotate(45deg)}
 details p{color:var(--ink-2)}
@@ -147,7 +148,7 @@ thead th{border-bottom:2px solid var(--ink)}
 .site-footer{background:var(--black);color:#a9adb5;padding:3.5rem 0 1.5rem;font-size:.95rem}
 .foot-grid{display:grid;gap:2rem}
 @media (min-width:760px){.foot-grid{grid-template-columns:1.4fr 1fr 1fr}}
-.foot-h{font-size:1rem;color:#fff;margin:0 0 .8rem;text-transform:none;font-stretch:100%;font-weight:700;letter-spacing:0}
+.foot-h{font-size:1rem;color:#fff;margin:0 0 .8rem;font-weight:700;letter-spacing:0}
 .site-footer ul{list-style:none;padding:0;margin:0}.site-footer li{margin:.4rem 0}
 .site-footer a{color:#a9adb5}.site-footer a:hover{color:#fff;text-decoration:none}
 .site-footer .logo{margin-bottom:.8rem}
@@ -158,3 +159,4 @@ thead th{border-bottom:2px solid var(--ink)}
 @media (min-width:700px){.side-img{float:right;margin:0 0 1rem 2rem}}
 .side-img img{border-radius:6px}
 .section .narrow{display:flow-root}
+.more{text-align:center;margin:1.75rem 0 0}
