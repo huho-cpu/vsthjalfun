@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /breyta/
 
 Sitemap: https://vsthjalfun.is/sitemap.xml

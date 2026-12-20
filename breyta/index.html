@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Breyta texta | VS Þjálfun</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0b0b0c;color:#fff}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.6rem .9rem;background:#0b0b0c;border-bottom:1px solid #26282d}
+.bar b{font-weight:800;margin-right:.4rem}.bar b span{color:#1877f2}
+select,input,button{font:inherit;font-size:.92rem;border-radius:6px;border:1px solid #33363c;background:#18191c;color:#fff;padding:.45rem .6rem}
+button{cursor:pointer;font-weight:700}
+#save{background:#1877f2;border-color:#1877f2;margin-left:auto}
+#save:disabled{opacity:.45;cursor:default}
+#status{font-size:.88rem;color:#a7abb3;min-width:8rem}
+.seo{display:none;gap:.6rem;flex-wrap:wrap;padding:.6rem .9rem;background:#121316;border-bottom:1px solid #26282d}
+.seo.open{display:flex}
+.seo label{display:grid;gap:.25rem;font-size:.8rem;color:#a7abb3;flex:1 1 320px}
+.seo small{color:#6c7078}
+iframe{display:block;width:100%;height:calc(100% - 52px);border:0;background:#fff}
+.seo.open ~ iframe{height:calc(100% - 52px - 82px)}
+.login{position:fixed;inset:0;display:grid;place-items:center;background:#0b0b0c}
+.login form{display:grid;gap:.8rem;width:min(340px,90vw)}
+.login h1{margin:0 0 .4rem;font-size:1.4rem}
+.login p{margin:0;color:#a7abb3;font-size:.9rem}
+.login .err{color:#ff6b6b}
+.login button{background:#1877f2;border-color:#1877f2;padding:.7rem}
+</style>
+</head>
+<body>
+<div class="login" id="login"><form id="loginForm">
+<h1>Breyta texta</h1>
+<p>Sláðu inn lykilorðið þitt.</p>
+<input type="password" id="pw" autocomplete="current-password" required>
+<button type="submit">Skrá inn</button>
+<p class="err" id="loginErr"></p>
+</form></div>
+
+<div class="bar">
+<b><span>VS</span> ÞJÁLFUN</b>
+<select id="page" aria-label="Síða">
+<option value="index.html">Forsíða</option>
+<option value="fjarthjalfun/index.html">Fjarþjálfun</option>
+<option value="einkathjalfun-selfossi/index.html">Einkaþjálfun Selfossi</option>
+<option value="verd/index.html">Verð</option>
+<option value="um-thjalfarann/index.html">Um þjálfarann</option>
+<option value="skra-mig/index.html">Skráning</option>
+<option value="takk/index.html">Takk-síða</option>
+<option value="greinar/index.html">Greinar</option>
+<option value="greinar/hvad-er-fjarthjalfun/index.html">Grein: Hvað er fjarþjálfun</option>
+<option value="greinar/aefingaprogram-fyrir-byrjendur/index.html">Grein: Æfingaprógram fyrir byrjendur</option>
+</select>
+<button id="seoBtn" type="button">Google texti</button>
+<span id="status">Smelltu á texta til að breyta honum.</span>
+<button id="save" type="button" disabled>Vista</button>
+</div>
+<div class="seo" id="seo">
+<label>Titill í Google <small id="tCount"></small><input id="seoTitle"></label>
+<label>Lýsing í Google <small id="dCount"></small><input id="seoDesc"></label>
+</div>
+<iframe id="frame" title="Forskoðun"></iframe>
+
+<script>
+(() => {
+const EDITABLE = 'main h1, main h2, main h3, main p, main li, main td, main th, main caption, main .badge, main a.btn';
+const $ = id => document.getElementById(id);
+const frame = $('frame'), status = $('status'), saveBtn = $('save'), pageSel = $('page');
+let password = sessionStorage.getItem('vs-pw') || '';
+let source = null, dirty = false, seoDirty = false;
+
+const setStatus = (t, c) => { status.textContent = t; status.style.color = c || '#a7abb3'; };
+const markDirty = () => { dirty = true; saveBtn.disabled = false; setStatus('Óvistaðar breytingar', '#ffd166'); };
+
+async function api(body) {
+  const r = await fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password, ...body }) });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) throw new Error(j.error || ('Villa ' + r.status));
+  return j;
+}
+
+async function login(pw) {
+  password = pw;
+  await api({ checkOnly: true });
+  sessionStorage.setItem('vs-pw', pw);
+  $('login').style.display = 'none';
+  loadPage();
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('loginErr').textContent = '';
+  try { await login($('pw').value); } catch (err) { $('loginErr').textContent = err.message; }
+});
+if (password) login(password).catch(() => { sessionStorage.removeItem('vs-pw'); });
+
+function editableList(doc) {
+  return [...doc.querySelectorAll(EDITABLE)].filter(el => !el.parentElement.closest(EDITABLE));
+}
+const urlFor = p => '/' + p.replace(/index\.html$/, '');
+
+async function loadPage() {
+  dirty = false; seoDirty = false; saveBtn.disabled = true; setStatus('Hleð síðu…');
+  const path = pageSel.value;
+  const res = await fetch(urlFor(path) + '?nocache=' + Date.now(), { cache: 'no-store' });
+  source = { path, text: await res.text() };
+  frame.onload = setupFrame;
+  frame.src = urlFor(path) + '?breyta=' + Date.now();
+}
+
+function setupFrame() {
+  const doc = frame.contentDocument;
+  const css = doc.createElement('style');
+  css.textContent = '[contenteditable]{outline:1px dashed rgba(24,119,242,.45);outline-offset:3px;cursor:text}[contenteditable]:hover{outline-color:#1877f2}[contenteditable]:focus{outline:2px solid #1877f2;background:rgba(24,119,242,.06)}';
+  doc.head.appendChild(css);
+  doc.querySelectorAll('img[loading=lazy]').forEach(i => i.loading = 'eager');
+  editableList(doc).forEach(el => {
+    el.contentEditable = 'true'; el.spellcheck = true;
+    el.addEventListener('input', markDirty);
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') e.preventDefault();
+      if (e.key === ' ' && el.closest('summary, a')) { e.preventDefault(); doc.execCommand('insertText', false, ' '); }
+    });
+    el.addEventListener('paste', e => { e.preventDefault(); doc.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\s*\n\s*/g, ' ')); });
+  });
+  doc.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (a) e.preventDefault();
+    const sum = e.target.closest('summary');
+    if (sum && e.target.closest('[contenteditable]')) e.preventDefault();
+  }, true);
+  doc.querySelectorAll('details').forEach(d => d.open = true);
+  doc.querySelectorAll('form').forEach(f => f.addEventListener('submit', e => e.preventDefault()));
+  $('seoTitle').value = doc.title;
+  $('seoDesc').value = doc.querySelector('meta[name=description]')?.content || '';
+  counts();
+  setStatus('Smelltu á texta til að breyta honum.');
+}
+
+function counts() {
+  const t = $('seoTitle').value.length, d = $('seoDesc').value.length;
+  $('tCount').textContent = t + ' stafir (best undir 60)';
+  $('dCount').textContent = d + ' stafir (best 120–160)';
+}
+['seoTitle', 'seoDesc'].forEach(id => $(id).addEventListener('input', () => { seoDirty = true; markDirty(); counts(); }));
+$('seoBtn').addEventListener('click', () => $('seo').classList.toggle('open'));
+
+pageSel.addEventListener('change', () => {
+  if (dirty && !confirm('Þú átt óvistaðar breytingar. Henda þeim?')) { pageSel.value = source.path; return; }
+  loadPage();
+});
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+function cleanHTML(el) {
+  const c = el.cloneNode(true);
+  c.querySelectorAll('[contenteditable],[spellcheck]').forEach(n => { n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); });
+  return c.innerHTML.replace(/&nbsp;/g, ' ').replace(/<br\s*\/?>$/i, '').trim();
+}
+
+function buildOutput() {
+  const out = new DOMParser().parseFromString(source.text, 'text/html');
+  const live = editableList(frame.contentDocument);
+  const orig = editableList(out);
+  if (live.length !== orig.length) throw new Error('Síðan breyttist á meðan. Hlaðið henni aftur.');
+  orig.forEach((el, i) => { el.innerHTML = cleanHTML(live[i]); });
+  const title = $('seoTitle').value.trim(), desc = $('seoDesc').value.trim();
+  if (title) {
+    out.title = title;
+    out.querySelectorAll('meta[property="og:title"]').forEach(m => m.setAttribute('content', title));
+  }
+  if (desc) out.querySelectorAll('meta[name=description],meta[property="og:description"]').forEach(m => m.setAttribute('content', desc));
+  // Halda Google-gögnum fyrir spurningar í takt við textann
+  out.querySelectorAll('script[type="application/ld+json"]').forEach(s => {
+    try {
+      const data = JSON.parse(s.textContent);
+      const faq = (data['@graph'] || []).find(n => n['@type'] === 'FAQPage');
+      if (!faq) return;
+      faq.mainEntity = [...out.querySelectorAll('main details')].map(d => ({
+        '@type': 'Question', name: d.querySelector('summary').textContent.trim(),
+        acceptedAnswer: { '@type': 'Answer', text: (d.querySelector('p') || d).textContent.trim() }
+      }));
+      s.textContent = JSON.stringify(data);
+    } catch {}
+  });
+  return '<!doctype html>\n' + out.documentElement.outerHTML + '\n';
+}
+
+saveBtn.addEventListener('click', async () => {
+  saveBtn.disabled = true; setStatus('Vista…');
+  try {
+    await api({ path: source.path, html: buildOutput() });
+    dirty = false; seoDirty = false;
+    source.text = buildOutput();
+    setStatus('Vistað! Síðan uppfærist eftir u.þ.b. 1 mínútu.', '#4ade80');
+  } catch (err) { saveBtn.disabled = false; setStatus(err.message, '#ff6b6b'); }
+});
+})();
+</script>
+</body>
+</html>
