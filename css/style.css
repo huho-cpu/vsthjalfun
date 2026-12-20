@@ -167,4 +167,5 @@ thead th{border-bottom:2px solid var(--ink)}
 @media (min-width:860px){.problem{grid-template-columns:1.2fr .8fr;align-items:center}.problem .split-text{padding-bottom:0}.problem .physique{align-self:end;max-width:400px}}
 @media (max-width:859px){.problem .physique{max-width:300px}.flush{padding-bottom:0}}
 .logo,.head-cta,.menu summary{white-space:nowrap}
-@media (max-width:360px){.logo{font-size:1.05rem}.head-cta{padding:.5rem .8rem}}
+@media (max-width:420px){.head-row{gap:.75rem}.logo{font-size:1.1rem}.head-cta{padding:.5rem .8rem;font-size:.88rem}.menu summary{font-size:.92rem}}
+@media (max-width:330px){.head-cta{display:none}}
