@@ -32,16 +32,13 @@ export async function onRequestPost({ request, env }) {
 
   let body;
   try { body = await request.json(); } catch { return json({ error: "Ógild beiðni." }, 400); }
-  const { password, path, html, checkOnly } = body || {};
+  const { password, path, html, checkOnly, load, sha } = body || {};
 
   if (!(await passwordOk(password, env.EDIT_PASSWORD))) return json({ error: "Rangt lykilorð." }, 401);
   if (checkOnly) return json({ ok: true });
 
   if (typeof path !== "string" || !/^([a-z0-9-]+\/)*index\.html$/.test(path) || path.startsWith("breyta/"))
     return json({ error: "Ógild síða." }, 400);
-  if (typeof html !== "string" || !html.toLowerCase().startsWith("<!doctype html>") || html.length > 600000)
-    return json({ error: "Ógilt efni." }, 400);
-
   const api = `https://api.github.com/repos/${REPO}/contents/${path}`;
   const headers = {
     Authorization: `Bearer ${env.GITHUB_TOKEN}`,
@@ -49,15 +46,27 @@ export async function onRequestPost({ request, env }) {
     "User-Agent": "vsthjalfun-ritill",
   };
 
-  const cur = await fetch(`${api}?ref=${BRANCH}`, { headers });
-  if (!cur.ok) return json({ error: `Gat ekki lesið síðuna af GitHub (${cur.status}).` }, 502);
-  const { sha } = await cur.json();
+  if (load) {
+    const cur = await fetch(`${api}?ref=${BRANCH}&t=${Date.now()}`, { headers: { ...headers, "Cache-Control": "no-cache" } });
+    if (!cur.ok) return json({ error: `Gat ekki lesið síðuna af GitHub (${cur.status}).` }, 502);
+    const f = await cur.json();
+    const bin = atob(f.content.replace(/\n/g, ""));
+    const text = new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+    return json({ sha: f.sha, text });
+  }
+
+  if (typeof sha !== "string" || !/^[0-9a-f]{40}$/.test(sha)) return json({ error: "Endurhlaðið síðunni og reynið aftur." }, 400);
+  if (typeof html !== "string" || !html.toLowerCase().startsWith("<!doctype html>") || html.length > 600000)
+    return json({ error: "Ógilt efni." }, 400);
 
   const put = await fetch(api, {
     method: "PUT",
     headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify({ message: `Texti uppfærður: ${path}`, content: toBase64(html), sha, branch: BRANCH }),
   });
+  if (put.status === 409 || put.status === 422)
+    return json({ error: "Síðunni var breytt eftir að þú opnaðir hana. Afritaðu textann þinn, endurhlaðið síðunni og reyndu aftur." }, 409);
   if (!put.ok) return json({ error: `GitHub hafnaði vistun (${put.status}).` }, 502);
-  return json({ ok: true });
+  const res = await put.json();
+  return json({ ok: true, sha: res.content && res.content.sha });
 }

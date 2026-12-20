@@ -99,22 +99,37 @@ function editableList(doc) {
 }
 const urlFor = p => '/' + p.replace(/index\.html$/, '');
 
+let retries = 0, initial = [];
 async function loadPage() {
-  dirty = false; seoDirty = false; saveBtn.disabled = true; setStatus('Hleð síðu…');
+  dirty = false; seoDirty = false; saveBtn.disabled = true; retries = 0; setStatus('Hleð síðu…');
   const path = pageSel.value;
-  const res = await fetch(urlFor(path) + '?nocache=' + Date.now(), { cache: 'no-store' });
-  source = { path, text: await res.text() };
+  try {
+    const r = await api({ path, load: true });
+    source = { path, text: r.text, sha: r.sha };
+  } catch (err) { setStatus(err.message, '#ff6b6b'); return; }
+  showFrame();
+}
+function showFrame() {
   frame.onload = setupFrame;
-  frame.src = urlFor(path) + '?breyta=' + Date.now();
+  frame.src = urlFor(source.path) + '?breyta=' + Date.now();
 }
 
 function setupFrame() {
   const doc = frame.contentDocument;
+  // Öryggi: birta útgáfan verður að vera sú sama og nýjasta útgáfan á GitHub
+  const live = editableList(doc), orig = editableList(new DOMParser().parseFromString(source.text, 'text/html'));
+  const same = live.length === orig.length && live.every((el, i) => el.textContent.trim() === orig[i].textContent.trim());
+  if (!same) {
+    if (retries++ < 12) { setStatus('Nýjasta útgáfan er enn að birtast, augnablik…', '#ffd166'); setTimeout(showFrame, 10000); }
+    else setStatus('Síðan passar ekki við nýjustu útgáfu. Endurhlaðið eftir smá stund.', '#ff6b6b');
+    return;
+  }
   const css = doc.createElement('style');
   css.textContent = '[contenteditable]{outline:1px dashed rgba(24,119,242,.45);outline-offset:3px;cursor:text}[contenteditable]:hover{outline-color:#1877f2}[contenteditable]:focus{outline:2px solid #1877f2;background:rgba(24,119,242,.06)}';
   doc.head.appendChild(css);
   doc.querySelectorAll('img[loading=lazy]').forEach(i => i.loading = 'eager');
-  editableList(doc).forEach(el => {
+  initial = live.map(el => el.innerHTML);
+  live.forEach(el => {
     el.contentEditable = 'true'; el.spellcheck = true;
     el.addEventListener('input', markDirty);
     el.addEventListener('keydown', e => {
@@ -162,13 +177,13 @@ function buildOutput() {
   const live = editableList(frame.contentDocument);
   const orig = editableList(out);
   if (live.length !== orig.length) throw new Error('Síðan breyttist á meðan. Hlaðið henni aftur.');
-  orig.forEach((el, i) => { el.innerHTML = cleanHTML(live[i]); });
+  orig.forEach((el, i) => { if (live[i].innerHTML !== initial[i]) el.innerHTML = cleanHTML(live[i]); });
   const title = $('seoTitle').value.trim(), desc = $('seoDesc').value.trim();
-  if (title) {
+  if (seoDirty && title) {
     out.title = title;
     out.querySelectorAll('meta[property="og:title"]').forEach(m => m.setAttribute('content', title));
   }
-  if (desc) out.querySelectorAll('meta[name=description],meta[property="og:description"]').forEach(m => m.setAttribute('content', desc));
+  if (seoDirty && desc) out.querySelectorAll('meta[name=description],meta[property="og:description"]').forEach(m => m.setAttribute('content', desc));
   // Halda Google-gögnum fyrir spurningar í takt við textann
   out.querySelectorAll('script[type="application/ld+json"]').forEach(s => {
     try {
@@ -188,9 +203,11 @@ function buildOutput() {
 saveBtn.addEventListener('click', async () => {
   saveBtn.disabled = true; setStatus('Vista…');
   try {
-    await api({ path: source.path, html: buildOutput() });
+    const html = buildOutput();
+    const r = await api({ path: source.path, html, sha: source.sha });
+    source = { path: source.path, text: html, sha: r.sha };
+    initial = editableList(frame.contentDocument).map(el => el.innerHTML);
     dirty = false; seoDirty = false;
-    source.text = buildOutput();
     setStatus('Vistað! Síðan uppfærist eftir u.þ.b. 1 mínútu.', '#4ade80');
   } catch (err) { saveBtn.disabled = false; setStatus(err.message, '#ff6b6b'); }
 });
