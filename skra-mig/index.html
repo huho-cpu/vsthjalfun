@@ -33,7 +33,7 @@
 
 <section class="hero hero-slim"><div class="wrap narrow">
 <h1>Skráning í fjarþjálfun</h1>
-<p class="lead">Fylltu út formið og ég hef samband innan sólarhrings. Þú greiðir ekkert fyrr en við höfum farið yfir markmiðin þín.</p>
+<p class="lead">Fylltu út spurningalistann og ég hef samband innan sólarhrings. Þú greiðir ekkert fyrr en við höfum farið yfir markmiðin þín.</p>
 </div></section>
 <section class="section"><div class="wrap narrow">
 <form class="form" action="https://api.web3forms.com/submit" method="POST">
@@ -45,12 +45,13 @@
 <label>Nafn<input name="nafn" required autocomplete="name"></label>
 <label>Netfang<input type="email" name="email" required autocomplete="email"></label>
 <label>Símanúmer<input type="tel" name="simi" autocomplete="tel"></label>
+<label>Kennitala <span class="small">(fyrir kröfu í heimabanka)</span><input name="kennitala" required inputmode="numeric" autocomplete="off" pattern="[0-9]{6}-?[0-9]{4}" maxlength="11" placeholder="000000-0000" title="Kennitala, 10 tölustafir"></label>
 <label>Pakki<select name="pakki" id="pakki"><option value="Plan A – Fjarþjálfun">Fjarþjálfun (12.900 kr.)</option><option value="Plan B – Einkaþjálfun í sal 1 sinni í viku">Einkaþjálfun í sal 1 sinni í viku (39.000 kr.)</option><option value="Plan C – Einkaþjálfun í sal 3 sinnum í viku">Einkaþjálfun í sal 3 sinnum í viku (73.900 kr.)</option><option value="Plan D – Stakur einkatími í sal + 4 vikna prógramm">Stakur einkatími í sal + 4 vikna prógramm (14.900 kr.)</option><option value="Óviss">Ég er ekki viss</option></select></label>
 <label>Hver eru markmiðin þín?<textarea name="markmid" rows="3" required></textarea></label>
 <label>Hversu lengi hefur þú æft?<select name="reynsla"><option>Er að byrja</option><option>Minna en 1 ár</option><option>1–3 ár</option><option>Meira en 3 ár</option></select></label>
 <label>Annað sem ég ætti að vita (meiðsli o.fl.)<textarea name="annad" rows="3"></textarea></label>
 <button class="btn" type="submit">Senda skráningu</button>
-<p class="small">Upplýsingarnar eru eingöngu notaðar til að hafa samband við þig vegna þjálfunar.</p>
+<p class="small">Upplýsingarnar eru eingöngu notaðar til að hafa samband við þig vegna þjálfunar og kennitalan til að senda kröfu í heimabanka.</p>
 </form>
 <p>Þú getur líka sent póst beint á <a href="mailto:hugi@vsthjalfun.is">hugi@vsthjalfun.is</a>.</p>
 </div></section>
