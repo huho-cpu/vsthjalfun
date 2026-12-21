@@ -23,15 +23,15 @@ This is a plain static site: just HTML and CSS files, no build step and no datab
    - In Cloudflare click **Add a domain**, enter `vsthjalfun.is` and choose the Free plan. Cloudflare copies your current DNS records and then gives you **2 nameservers**.
    - Log in at **isnic.is** (where every .is domain is registered) and replace the current nameservers with Cloudflare's two.
    - The switch usually takes anywhere from a few minutes to a few hours.
-4. **Connect the domain to the site**: in your Pages project open **Custom domains**, then add `vsthjalfun.is` and also `www.vsthjalfun.is`.
-5. **Make www point to the main address** (optional but recommended): go to Rules, then Redirect Rules, and create one that sends `www.vsthjalfun.is/*` to `https://vsthjalfun.is/${1}` with a 301 redirect.
+4. **Connect the domain to the site**: in your Pages project open **Custom domains**, then add `www.vsthjalfun.is` and also `vsthjalfun.is`. The main address is **www.vsthjalfun.is** (same as the old Squarespace site, to keep Google rankings).
+5. **Send the address without www to www**: go to Rules, then Redirect Rules, and create one that sends `vsthjalfun.is/*` to `https://www.vsthjalfun.is/${1}` with a 301 redirect.
 6. **Cancel Squarespace only after** the new site is live on vsthjalfun.is.
 
 ## Google (the step that matters most)
 
 Your current site has **no pages in Google at all**. Fix that the same day you go live:
 
-1. **Google Search Console** (search.google.com/search-console): add the property as a *Domain*, and verify it with the TXT record Google gives you (in Cloudflare: DNS, then Add record). Then submit the sitemap `https://vsthjalfun.is/sitemap.xml`. Under **URL inspection**, click "Request indexing" for `/`, `/fjarthjalfun/` and `/einkathjalfun-selfossi/`.
+1. **Google Search Console** (search.google.com/search-console): add the property as a *Domain*, and verify it with the TXT record Google gives you (in Cloudflare: DNS, then Add record). Then submit the sitemap `https://www.vsthjalfun.is/sitemap.xml`. Under **URL inspection**, click "Request indexing" for `/`, `/fjarthjalfun/` and `/einkathjalfun-selfossi/`.
 2. **Google Business Profile** (business.google.com): create a profile for "VS Þjálfun" with the category *Personal trainer*, set it up as a service-area business covering Selfoss and Iceland, and add the website. Ask every client for a Google review. This is what gets you onto the map for "einkaþjálfari Selfossi".
 3. **Links to your site**:
    - Ask World Class to create a trainer page for you that links here. Their trainer pages already rank on Google.

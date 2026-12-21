@@ -1,3 +1,11 @@
-# Gamlar Squarespace slodir -> nyjar
-/cart   /   301
-/home   /   301
+# Gamlar Squarespace slóðir -> nýjar (301 = varanleg, Google flytur gildið yfir)
+/cart                   /                           301
+/home                   /                           301
+/heim                   /                           301
+/heim/                  /                           301
+/um-okkur               /um-thjalfarann/            301
+/um-okkur/              /um-thjalfarann/            301
+/algengar-spurningar    /fjarthjalfun/#spurningar   301
+/algengar-spurningar/   /fjarthjalfun/#spurningar   301
+/takk-fyrir             /takk/                      301
+/takk-fyrir/            /takk/                      301
