@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/franklin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/style.css?v=9">
+<link rel="stylesheet" href="/css/style.css?v=10">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://vsthjalfun.is/#website","url":"https://vsthjalfun.is/","name":"VS Þjálfun","inLanguage":"is"},{"@type":"LocalBusiness","@id":"https://vsthjalfun.is/#business","name":"VS Þjálfun","url":"https://vsthjalfun.is/","email":"hugi@vsthjalfun.is","image":"https://vsthjalfun.is/images/hero.webp","logo":"https://vsthjalfun.is/favicon.svg","description":"Fjarþjálfun fyrir byrjendur og einkaþjálfun í World Class á Selfossi.","priceRange":"12.900–73.900 kr.","address":{"@type":"PostalAddress","addressLocality":"Selfoss","postalCode":"800","addressCountry":"IS"},"areaServed":[{"@type":"Country","name":"Ísland"},{"@type":"City","name":"Selfoss"}],"founder":{"@id":"https://vsthjalfun.is/#hugi"},"makesOffer":[{"@type":"Offer","name":"Fjarþjálfun","price":12900,"priceCurrency":"ISK","url":"https://vsthjalfun.is/verd/"},{"@type":"Offer","name":"Einkaþjálfun í sal 1 sinni í viku","price":39000,"priceCurrency":"ISK","url":"https://vsthjalfun.is/verd/"},{"@type":"Offer","name":"Einkaþjálfun í sal 3 sinnum í viku","price":73900,"priceCurrency":"ISK","url":"https://vsthjalfun.is/verd/"},{"@type":"Offer","name":"Stakur einkatími í sal + 4 vikna prógramm","price":14900,"priceCurrency":"ISK","url":"https://vsthjalfun.is/verd/"}]},{"@type":"Person","@id":"https://vsthjalfun.is/#hugi","name":"Hugi Snær Jónsson","jobTitle":"Einkaþjálfari (ÍAK)","worksFor":{"@id":"https://vsthjalfun.is/#business"},"url":"https://vsthjalfun.is/um-thjalfarann/","image":"https://vsthjalfun.is/images/hugi.webp"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Forsíða","item":"https://vsthjalfun.is/"},{"@type":"ListItem","position":2,"name":"Skráning","item":"https://vsthjalfun.is/skra-mig/"}]}]}</script>
 </head>
 <body>
@@ -36,7 +36,7 @@
 <p class="lead">Fylltu út spurningalistann og ég hef samband innan sólarhrings. Þú greiðir ekkert fyrr en við höfum farið yfir markmiðin þín.</p>
 </div></section>
 <section class="section"><div class="wrap narrow">
-<form class="form" action="https://api.web3forms.com/submit" method="POST">
+<form class="form" id="skraning" action="https://api.web3forms.com/submit" method="POST">
 <input type="hidden" name="access_key" value="8533b5ab-a6e9-4959-9c25-e6023b05c3c4">
 <input type="hidden" name="subject" value="Ný skráning á vsthjalfun.is">
 <input type="hidden" name="from_name" value="vsthjalfun.is">
@@ -51,10 +51,16 @@
 <label>Hversu lengi hefur þú æft?<select name="reynsla"><option>Er að byrja</option><option>Minna en 1 ár</option><option>1–3 ár</option><option>Meira en 3 ár</option></select></label>
 <label>Annað sem ég ætti að vita (meiðsli o.fl.)<textarea name="annad" rows="3"></textarea></label>
 <button class="btn" type="submit">Senda skráningu</button>
+<p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
 <p class="small">Upplýsingarnar eru eingöngu notaðar til að hafa samband við þig vegna þjálfunar og kennitalan til að senda kröfu í heimabanka.</p>
 </form>
 <p>Þú getur líka sent póst beint á <a href="mailto:hugi@vsthjalfun.is">hugi@vsthjalfun.is</a>.</p>
 </div></section>
+<script>/* Sendir skráninguna án þess að fara á síðu Web3Forms, og opnar svo takk-síðuna */
+(function(){var f=document.getElementById('skraning');if(!f||!window.fetch)return;var st=document.getElementById('formStatus');
+f.addEventListener('submit',function(e){e.preventDefault();var b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='Sendi…';st.textContent='';
+fetch(f.action,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)}).then(function(r){return r.json().then(function(j){return {ok:r.ok&&j.success!==false}})}).then(function(r){
+if(r.ok){location.href='/takk/';}else{throw new Error();}}).catch(function(){b.disabled=false;b.textContent='Senda skráningu';st.textContent='Eitthvað fór úrskeiðis við að senda. Reyndu aftur eða sendu mér póst.';});});})();</script>
 <script>/* forvelja pakka ur slod, t.d. /skra-mig/?pakki=A */
 (function(){var k=new URLSearchParams(location.search).get('pakki');if(!k)return;var s=document.getElementById('pakki');for(var i=0;i<s.options.length;i++){if(s.options[i].value.indexOf('Plan '+k+' ')===0){s.selectedIndex=i;}}})();</script>
 
