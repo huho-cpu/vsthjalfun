@@ -29,9 +29,9 @@
 .calc .row2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 .calc .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
 .calc input,.calc select{width:100%;min-width:0}
-.seg{display:grid;grid-template-columns:repeat(var(--n,2),1fr);border:1px solid #cfd2d8;border-radius:4px;overflow:hidden}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label{display:block;text-align:center;padding:.75rem .4rem;font-weight:600;cursor:pointer;border-left:1px solid #cfd2d8;gap:0}
+.seg{position:relative;display:grid;grid-template-columns:repeat(var(--n,2),1fr);border:1px solid #cfd2d8;border-radius:4px;overflow:hidden}
+.seg input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0;left:0;top:0}
+.seg label{-webkit-tap-highlight-color:transparent;display:block;text-align:center;padding:.75rem .4rem;font-weight:600;cursor:pointer;border-left:1px solid #cfd2d8;gap:0}
 .seg label:first-of-type{border-left:0}
 .seg input:checked+label{background:var(--black);color:#fff}
 .seg input:focus-visible+label{outline:2px solid var(--blue);outline-offset:-2px}
@@ -43,7 +43,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .result .muted{color:#c9ccd2;margin:0}
 .macros{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1.6rem 0}
 .macros div{border:1px solid #2a2c31;border-radius:4px;padding:.9rem .8rem}
-.macros b{display:block;font-size:1.6rem;line-height:1.1}
+.macros b{white-space:nowrap;display:block;font-size:1.6rem;line-height:1.1}
 .macros span{color:#c9ccd2;font-size:.9rem}
 .result table{width:100%;border-collapse:collapse;font-size:.95rem;margin-bottom:1.4rem}
 .result table,.result tr,.result td{background:transparent;color:#fff;border-bottom:0}
@@ -53,7 +53,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .result .note{font-size:.88rem;color:#c9ccd2}
 .result .warn{color:#ffd27a;font-size:.92rem}
 .empty{color:#c9ccd2}
-@media (max-width:600px){.result{padding:1.5rem}.macros b{font-size:1.3rem}}
+@media (max-width:600px){.calc select{font-size:.9rem;padding-left:.6rem;padding-right:.4rem}.result{padding:1.5rem}.macros b{font-size:1.15rem}.macros div{padding:.75rem .6rem}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://www.vsthjalfun.is/reiknivel/#webpage","url":"https://www.vsthjalfun.is/reiknivel/","name":"Kaloríureiknivél","inLanguage":"is","isPartOf":{"@id":"https://www.vsthjalfun.is/#website"},"publisher":{"@id":"https://www.vsthjalfun.is/#business"}},{"@type":"WebApplication","name":"Kaloríureiknivél VS Þjálfunar","url":"https://www.vsthjalfun.is/reiknivel/","applicationCategory":"HealthApplication","operatingSystem":"Allir vafrar","inLanguage":"is","offers":{"@type":"Offer","price":0,"priceCurrency":"ISK"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Forsíða","item":"https://www.vsthjalfun.is/"},{"@type":"ListItem","position":2,"name":"Kaloríureiknivél","item":"https://www.vsthjalfun.is/reiknivel/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Hver er munurinn á kalóríum og hitaeiningum?","acceptedAnswer":{"@type":"Answer","text":"Kalóríur og hitaeiningar eru samheiti. Þú sérð oft „kcal“ aftan á matvörum. Það eru hitaeiningar/kalóríur í 100 g af þeirri matvöru."}},{"@type":"Question","name":"Hvað er grunnbrennsla (BMR)?","acceptedAnswer":{"@type":"Answer","text":"Grunnbrennslan er magnið af hitaeiningum sem þú þarft til að halda öllum nauðsynlegum ferlum líkamans gangandi. Það er ekki nóg að borða bara eftir grunnbrennslu."}},{"@type":"Question","name":"Hvernig nota ég tölurnar úr kalóríureiknivélinni?","acceptedAnswer":{"@type":"Answer","text":"Ein leið er að vigta alla matvöru sem þú lætur ofan í þig og skrá inn í forrit eins og MyFitnessPal sem segir þér hversu mikið af kolvetni/próteini/fitu og hitaeiningum eru í hverri máltíð sem þú skráir. Önnur leið er að fá fagaðila til að setja upp matarplan fyrir þig. Í fjarþjálfun hjá mér færðu matarplan byggt á þínum tölum."}},{"@type":"Question","name":"Hvernig skiptast macros?","acceptedAnswer":{"@type":"Answer","text":"Samkvæmt ráðleggingum landlæknis er mælt með að 25–40% af daglegum hitaeiningum komi frá fitu, 45–60% komi frá kolvetnum og 10–20% komi frá próteini. Þessi reiknivél gerir ráð fyrir að 50% af heildarhitaeiningum yfir daginn komi frá kolvetnum, 25% frá fitu og 25% frá próteini. Glöggir lesendur taka kannski eftir því að ráðleggingar landlæknis mæla með 10–20% prótein á meðan ég mæli með 25%. Skýringin á því er að prótein er seddandi, það er mikilvægt fyrir þá sem eru með mikla matarlyst og eru að reyna að létta sig. Fyrir þá sem eru að reyna að þyngja sig er mikilvægt að fá nóg af próteini, því líkaminn notar prótein til að byggja upp vöðva. Með nægu próteini og góðum æfingum gefur þú líkamanum tækifæri til að bæta á sig vöðvum frekar en fitu."}}]}]}</script>
 </head>
