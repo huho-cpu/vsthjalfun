@@ -126,7 +126,7 @@ function calc(){
   var bmr=10*w+6.25*h-5*a+(kona?-161:5);
   var tdee=bmr*act, target=tdee+goal, floor=Math.max(bmr,kona?1200:1500), warn='';
   if(goal<0&&target<floor){target=floor;warn='Við mælum ekki með að fara neðar en þetta. Lítill niðurskurður sem þú heldur út skilar meiru en mikill sem þú gefst upp á.'}
-  var p=2*w, f=target*0.25/9, k=Math.max(0,(target-p*4-f*9)/4);
+  var p=target*0.25/4, f=target*0.25/9, k=target*0.50/4;
   $('r-kcal').textContent=fmt(target); $('r-bmr').textContent=fmt(bmr)+' kcal'; $('r-tdee').textContent=fmt(tdee)+' kcal';
   $('r-p').textContent=fmt(p)+' g'; $('r-f').textContent=fmt(f)+' g'; $('r-k').textContent=fmt(k)+' g';
   $('r-warn').textContent=warn; $('r-warn').hidden=!warn;
