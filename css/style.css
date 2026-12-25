@@ -176,7 +176,7 @@ main.fill .hero{width:100%}
 /* ===== Símaútgáfa (aðeins skjáir undir 600px, tölva óbreytt) ===== */
 /* forsíða: vandamálið */
 .problem .split-text>p{max-width:34em}
-.problem .solution{border-left:3px solid var(--blue);padding:.2rem 0 .2rem 1.2rem;margin:1.8rem 0}
+.problem .solution{margin:1.8rem 0}
 .problem .solution p{margin:0 0 .5em;max-width:34em}
 .problem .goal{font-weight:700;font-size:1.15em;line-height:1.35;color:var(--ink);margin:0}
 
